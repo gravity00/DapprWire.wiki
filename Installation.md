@@ -17,3 +17,63 @@ Or using the .NET CLI from a terminal window:
 ```sh
 dotnet add package DapprWire
 ```
+
+You can now create a `Database` instance and to connect and query your data using a `IDatabaseSession` which exposes all methods you could use with **Dapper**.
+
+```cs
+var database = new Database(new DatabaseOptions
+{
+    DefaultTimeout = 5
+}, () => new SqlConnection(connectionString));
+
+await using var databaseSession = await database.ConnectAsync(ct);
+
+var products = await databaseSession.QueryAsync<Product>(
+    "select * from products",
+    ct
+);
+```
+
+# Microsoft Hosting
+
+When using the `Microsoft.Extensions.Hosting` package you simply add a reference to the `DapprWire.MicrosoftExtensions` package and use the `AddDatabase` method to register all services into the container.
+
+Using the NuGet package manager console within Visual Studio run the following command:
+
+```sh
+Install-Package DapprWire.MicrosoftExtensions
+```
+
+Or using the .NET CLI from a terminal window:
+
+```sh
+dotnet add package DapprWire.MicrosoftExtensions
+```
+
+Now, using the `AddDatabase` method, you register all **DapprWire** services by passing a `DbConnection` factory and an optional configuration callback.
+
+```cs
+var builder = Host.CreateApplicationBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("ProductsDatabase");
+
+builder.Services.AddDatabase(_ => new SqlConnection(connectionString), options =>
+{
+    options.DefaultTimeout = 5;
+});
+```
+
+After building the `host` you can now resolve the `IDatabase` singleton or scoped instances of `IDatabaseSession`.
+
+```cs
+using var host = builder.Build();
+
+var database = host.Services.GetRequiredService<IDatabase>();
+
+await using var databaseSession = await database.ConnectAsync(ct);
+
+var products = await databaseSession.QueryAsync<Product>(
+    "select * from products",
+    ct
+);
+```
