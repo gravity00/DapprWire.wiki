@@ -9,7 +9,9 @@ builder.Services.AddDatabase(_ => new SqlConnection(connectionString), options =
 {
     options.DefaultTimeout = 5;
 });
+```
 
+```cs
 // usage inside your application
 public class ProductsRepository(IDatabaseSession databaseSession)
 {
