@@ -2,8 +2,6 @@
 
 If you're tired of manually wiring `IDbConnection` into Microsoft DI, reminding yourself to pass `IDbTransaction` as an argument, or simply have some logs to help analyzing production problems, **DapprWire** provides a clean and simple solution for that.
 
-## Example
-
 ```cs
 public class ProductsRepository(IDatabaseSession databaseSession)
 {
