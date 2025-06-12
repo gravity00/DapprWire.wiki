@@ -3,6 +3,14 @@
 If you're tired of manually wiring `IDbConnection` into Microsoft DI, reminding yourself to pass `IDbTransaction` as an argument, or simply have some logs to help analyzing production problems, **DapprWire** provides a clean and simple solution for that.
 
 ```cs
+// container registration
+var connectionString = builder.Configuration.GetConnectionString("ProductsDatabase");
+builder.Services.AddDatabase(_ => new SqlConnection(connectionString), options =>
+{
+    options.DefaultTimeout = 5;
+});
+
+// usage inside your application
 public class ProductsRepository(IDatabaseSession databaseSession)
 {
     public async Task<Product> GetByIdAsync(long id, CancellationToken ct)
